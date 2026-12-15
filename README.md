@@ -80,24 +80,6 @@ The training solvents are MeOH, EtOH, n-propanol (`OCCC`), acetone, DMSO and THF
 - **15 features:** `KL/Solution (mg/mL)`, `solvent_percent`, `anti_solvent_ratio(anti/solv,v/v)`, `temperature (℃)`, `MolWt`, `MolLogP`, `MolMR`, `BalabanJ`, `MP`, `BP`, `CriticP`, `density`, `Cp`, `kg`, `mug`
 - **4 features:** `KL/Solution (mg/mL)`, `solvent_percent`, `DGSolv`, `MolLogP`
 
-## Critical parameters and constraints
-
-- **Column order is the model interface.** Both models were trained on bare NumPy arrays, so they store no feature names. If you pass the columns in a different order, you get wrong predictions and no error.
-- **Preprocessing slices columns by position.** `df15.iloc[:, 12:]` and `df4.iloc[:, 1:]` assume the column order of the raw Excel sheet. If a column is added or moved in the sheet, the wrong columns end up in the CSVs.
-- **Solvent properties come from `thermo`'s defaults (298.15 K, 1 atm).** They are not evaluated at the experiment temperature. `Cp`, `kg` and `mug` are gas-phase values, even for solvents that are liquid at that temperature. Property values can also change between `thermo` releases, which would shift the features away from what the saved models were trained on.
-- **SVR and kNN are fitted on unscaled features.** In the 15-feature set, values range from about 1e-5 (`mug`) to about 1.4e3 (`Cp`), so the largest-valued columns dominate the RBF kernel and kNN distances. Their scores reflect this setup as much as the algorithms themselves.
-- **Some grid searches chose the largest value on offer.** Both random forests and the 4-feature XGBoost picked `n_estimators=40`, the top of the grid, so the best value may lie outside it.
-- **The holdout test is interpolation.** All six solvents appear in both the training and test rows. The 99-row test score therefore does not measure how well the models handle a new solvent.
-- **The validation set extrapolates.**
-  - Isopropanol (`CC(C)O`) never appears in training.
-  - The temperatures 40, 55, 75, 80 and 100 °C fall outside the 50–70 °C training range.
-  - The anti-solvent ratios 6 and 8 fall outside the 1–4 training range.
-
-  Tree models predict a constant beyond the training range, and n = 12 is too few for tight error bars.
-- **This repo does not compute DGSolv.** It comes with the raw sheet and with `exp_valid_cond.csv`. To predict new conditions with the 4-feature model, DGSolv has to come from the same upstream calculation.
-- **Rerunning training overwrites files.** It replaces `best_models/*.json` and `data/*_pred.csv`. The XGBoost grid has 2,430 combinations × 5 folds for each feature set, so expect a long run.
-- **`figure.ipynb` identifies protic solvents by exact `MolWt`** (32.042, 46.069, 60.096). Isopropanol would also match, because it has the same molecular weight as n-propanol.
-
 ## Dependencies
 
 Data flows through the notebooks in this order:
@@ -114,7 +96,7 @@ The notebooks were last run with Python 3.10.14 and these packages:
 - rdkit 2024.03.5
 - thermo 0.4.0
 - xgboost 2.1.1
-- scikit-learn 1.5.1 (`root_mean_squared_error` needs ≥ 1.4)
+- scikit-learn 1.5.1
 - shap 0.48.0
 - pandas 2.2.2
 - numpy 2.1.1
@@ -133,7 +115,7 @@ jupyter lab final_model.ipynb
 
 To reproduce the validation without retraining, run only the **Experimental validation** section. It reads the saved models in `best_models/`.
 
-## Results (commit 853e475)
+## Results
 
 These numbers were recomputed from the committed prediction CSVs.
 
