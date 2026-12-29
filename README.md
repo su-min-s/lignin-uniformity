@@ -37,12 +37,11 @@ sandbox/
 - **Preprocessing** reads the `data` sheet of the Excel file. It drops runs with particle shape category `D` and runs with no recorded `Stdev/Aver` (`-`), which leaves 981 of 1,134 rows. It then builds the 15-feature table:
   - RDKit descriptors are computed from `SMILES_solvent`.
   - `thermo` properties are looked up by solvent name.
-  - Seven more RDKit descriptors (HBA, HBD, TPSA, Chi0, Chi1, Kappa1, Kappa2) are written to the CSV but not used in training.
 
   For the 4-feature table it computes DGSolv as the ratio-weighted mean of the DGSolv values for three lignin model units (aliphatic, syringyl, guaiacyl), all taken from the raw sheet.
 - **Lignin Particle Uniformity Prediction** handles each feature set the same way:
   1. Shuffle the rows (seed 0) and split them 90/10 into 882 training rows and 99 test rows.
-  2. Grid-search SVR (RBF), kNN, random forest and XGBoost with 5-fold cross-validation, scoring by R².
+  2. Grid-search SVR (RBF), kNN, Random Forest and XGBoost with 5-fold cross-validation, scoring by R².
   3. Draw 2×2 parity plots.
   4. Save the best XGBoost model to `best_models/` and its train/test predictions to `data/*_pred.csv`.
 
@@ -73,7 +72,7 @@ The training data is a full factorial design: 6 solvents × 3 KL concentrations 
 | `DGSolv` | weighted from raw `DGSolv_*` columns | kcal/mol |
 | `Stdev/Aver` (target) | raw sheet | 0.16–1.73, median 0.38 |
 
-The training solvents are MeOH, EtOH, n-propanol (`OCCC`), acetone, DMSO and THF.
+The training solvents are MeOH, EtOH, n-propanol, acetone, DMSO and THF.
 
 **Model inputs and outputs.** Each saved XGBoost model takes a 2-D float array and returns a 1-D array of predicted `Stdev/Aver` values. The columns must come in this order:
 
