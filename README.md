@@ -27,9 +27,9 @@ data/
 sandbox/
   final_model.ipynb                             preprocessing, training, validation
   figure.ipynb                                  histograms of the target
-  best_models/xgb_15_features.json              saved XGBoost, 15 features
-  best_models/xgb_4_features.json               saved XGBoost, 4 features
-  shap_beeswarm_15_features.svg                 SHAP summary, 15-feature model
+  best_models/
+    best_models/xgb_15_features.json              saved XGBoost, 15 features
+    best_models/xgb_4_features.json               saved XGBoost, 4 features
 ```
 
 **`sandbox/final_model.ipynb`** has three sections, and each one can be run without the others.
